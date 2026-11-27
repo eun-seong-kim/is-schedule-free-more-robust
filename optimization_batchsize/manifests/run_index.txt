@@ -1,0 +1,35 @@
+Batch-size study: joint B=kB0, E=kE0, LR=sqrt(k)LR0; seed=42
+Generated viewing aid. experiment.yaml is the only configuration source.
+experiment_sha256=1147729087c2343d54eda5a85c377bb1c5482c8d594c2ae554b532a014bacfb7
+manifest_sha256=55fd3980a71ca767cfd2950a42c50e84c4e5b9e304dc39a10cac9f07b8fd9014
+index | workload | method | k | batch field=value | target_epochs | LR (full precision) | WD | beta1 | beta2 | run_id
+0 | cifar10_wrn16_8 | sgd_sf | 0.25 | batch_size=32 | 75.0 | 5.0 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_sf--62b9ebae5bbaf846
+1 | cifar10_wrn16_8 | sgd_sf | 0.5 | batch_size=64 | 150.0 | 7.0710678118654755 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_sf--9bf002282a2bd7dd
+2 | cifar10_wrn16_8 | sgd_sf | 1.0 | batch_size=128 | 300.0 | 10.0 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_sf--3c4e37492bd90f57
+3 | cifar10_wrn16_8 | sgd_sf | 2.0 | batch_size=256 | 600.0 | 14.142135623730951 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_sf--57a3109af41b6e19
+4 | cifar10_wrn16_8 | sgd_sf | 4.0 | batch_size=512 | 1200.0 | 20.0 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_sf--588bd2a65667d494
+5 | cifar10_wrn16_8 | sgd_linear | 0.25 | batch_size=32 | 75.0 | 0.1 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_linear--628d969a31765a4b
+6 | cifar10_wrn16_8 | sgd_linear | 0.5 | batch_size=64 | 150.0 | 0.14142135623730953 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_linear--c195aa71cfa54c63
+7 | cifar10_wrn16_8 | sgd_linear | 1.0 | batch_size=128 | 300.0 | 0.2 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_linear--63ffbe346a70261d
+8 | cifar10_wrn16_8 | sgd_linear | 2.0 | batch_size=256 | 600.0 | 0.28284271247461906 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_linear--34e69bd6499eff98
+9 | cifar10_wrn16_8 | sgd_linear | 4.0 | batch_size=512 | 1200.0 | 0.4 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_linear--4506db1cd3f44182
+10 | cifar10_wrn16_8 | sgd_cosine | 0.25 | batch_size=32 | 75.0 | 0.1 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_cosine--3d31fa1aa574af79
+11 | cifar10_wrn16_8 | sgd_cosine | 0.5 | batch_size=64 | 150.0 | 0.14142135623730953 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_cosine--738e44be55e96599
+12 | cifar10_wrn16_8 | sgd_cosine | 1.0 | batch_size=128 | 300.0 | 0.2 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_cosine--b3d4502b5bf871db
+13 | cifar10_wrn16_8 | sgd_cosine | 2.0 | batch_size=256 | 600.0 | 0.28284271247461906 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_cosine--fdc03017df7b53eb
+14 | cifar10_wrn16_8 | sgd_cosine | 4.0 | batch_size=512 | 1200.0 | 0.4 | 0.0001 | 0.9 | n/a | cifar10_wrn16_8--sgd_cosine--ec564abc291838db
+15 | iwslt14_lstm | adamw_sf | 0.25 | max_tokens=1024 | 13.75 | 0.01 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_sf--7ee70393720df16f
+16 | iwslt14_lstm | adamw_sf | 0.5 | max_tokens=2048 | 27.5 | 0.014142135623730952 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_sf--515a406a51c432bd
+17 | iwslt14_lstm | adamw_sf | 1.0 | max_tokens=4096 | 55.0 | 0.02 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_sf--98a84b936f7d13a7
+18 | iwslt14_lstm | adamw_sf | 2.0 | max_tokens=8192 | 110.0 | 0.028284271247461905 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_sf--260e855bc942c19b
+19 | iwslt14_lstm | adamw_sf | 4.0 | max_tokens=16384 | 220.0 | 0.04 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_sf--64a91bee2bc172b5
+20 | iwslt14_lstm | adamw_linear | 0.25 | max_tokens=1024 | 13.75 | 0.005 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_linear--63adcb2f92946a5a
+21 | iwslt14_lstm | adamw_linear | 0.5 | max_tokens=2048 | 27.5 | 0.007071067811865476 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_linear--01d9e299fd70f679
+22 | iwslt14_lstm | adamw_linear | 1.0 | max_tokens=4096 | 55.0 | 0.01 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_linear--d6371795990badcf
+23 | iwslt14_lstm | adamw_linear | 2.0 | max_tokens=8192 | 110.0 | 0.014142135623730952 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_linear--9af72978e7223f96
+24 | iwslt14_lstm | adamw_linear | 4.0 | max_tokens=16384 | 220.0 | 0.02 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_linear--587732d4c37297d5
+25 | iwslt14_lstm | adamw_cosine | 0.25 | max_tokens=1024 | 13.75 | 0.005 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_cosine--13bf17c3e956f4eb
+26 | iwslt14_lstm | adamw_cosine | 0.5 | max_tokens=2048 | 27.5 | 0.007071067811865476 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_cosine--dc8b6d9eb204bc6d
+27 | iwslt14_lstm | adamw_cosine | 1.0 | max_tokens=4096 | 55.0 | 0.01 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_cosine--476014dfa38cc70b
+28 | iwslt14_lstm | adamw_cosine | 2.0 | max_tokens=8192 | 110.0 | 0.014142135623730952 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_cosine--9753fc6b2202db3f
+29 | iwslt14_lstm | adamw_cosine | 4.0 | max_tokens=16384 | 220.0 | 0.02 | 0.05 | 0.9 | 0.98 | iwslt14_lstm--adamw_cosine--a887ed3f20e57c7a
