@@ -1,0 +1,9 @@
+# Optional additions to conda sf_hparam_20261124; base torch/torchvision retained.
+# pip 24.0 is required for legacy OmegaConf 2.0.6 metadata.
+Cython==0.29.37
+cffi==1.17.1
+pycparser==2.22
+bitarray==2.9.3
+antlr4-python3-runtime==4.8
+omegaconf==2.0.6
+hydra-core==1.0.7

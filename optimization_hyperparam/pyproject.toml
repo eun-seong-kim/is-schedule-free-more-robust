@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sf-hparam-sensitivity"
+version = "0.1.0"
+requires-python = ">=3.10,<3.11"
+description = "OAT sensitivity for CIFAR WideResNet and Fairseq IWSLT LSTM"
+
+[project.scripts]
+sfh = "sfh.cli:main"
+
+[tool.setuptools]
+packages = ["sfh", "vendor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
