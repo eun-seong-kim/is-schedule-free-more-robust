@@ -1,0 +1,31 @@
+{
+  "fairseq": {
+    "url": "https://github.com/facebookresearch/fairseq.git",
+    "commit": "4a388e64cd646ed7d7ad8de8fae55df2b8eea91d",
+    "tag": "v0.12.2",
+    "lstm_source_sha256": "eddce46dfaa387fd231e18851d6fa94f9b97dfc3a73473edebb00427a8574006",
+    "prepare_iwslt14_sha256": "9ed4bd6b4b10b269970731cebee73ea53b36d41878dc96d322805f71a3a40e1d"
+  },
+  "moses": {
+    "url": "https://github.com/moses-smt/mosesdecoder.git",
+    "commit": "08e782040189e0abb3b43a4ec9245e6179e39eca"
+  },
+  "subword_nmt": {
+    "url": "https://github.com/rsennrich/subword-nmt.git",
+    "commit": "7bae758b2eac35168790ad9b617b668d541b44f2",
+    "tag": "v0.3.8",
+    "tag_object": "99332f0778a652adaa2ec286f8b3165f46234173"
+  },
+  "wideresnet": {
+    "url": "https://github.com/xternalz/WideResNet-pytorch.git",
+    "commit": "1171f93d5a9ae28eb5e603e5e7545f488d0df6ab",
+    "source_sha256": "14b165ce83f9eb318722f9fb2b96125bab4ec135b2b334df1d7df7cb13c4cb86",
+    "license": "MIT; vendor/WideResNet.LICENSE"
+  },
+  "iwslt14": {
+    "url": "https://dl.fbaipublicfiles.com/fairseq/data/iwslt14/de-en.tgz",
+    "archive_checksum": "UNVERIFIED until data preparation; recorded on first preparation, never silently reused after mismatch",
+    "reference": "Fairseq examples/translation/prepare-iwslt14.sh",
+    "test_components": ["dev2010", "dev2012", "tst2010", "tst2011", "tst2012"]
+  }
+}

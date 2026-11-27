@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools==75.8.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sf-batchsize-sensitivity"
+version = "0.1.0"
+requires-python = ">=3.10,<3.11"
+description = "Joint batch/epoch/sqrt-LR study for CIFAR WRN and IWSLT LSTM"
+
+[project.scripts]
+sfh = "sfh.cli:main"
+
+[tool.setuptools]
+packages = ["sfh", "vendor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
