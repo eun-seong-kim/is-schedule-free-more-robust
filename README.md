@@ -1,40 +1,64 @@
 # The Road Less Scheduled experiments
 
-Schedule-Free optimization의 hyperparameter 및 batch-size 민감도를 비교하는 실험 코드입니다.
+Schedule-Free와 Linear/Cosine learning-rate schedule을 비교하는 실험 코드입니다. 같은 baseline으로 새 실험을 시작할 수 있도록 모델, 설정, 설치 및 실행 방법을 제공합니다.
 
-| 프로젝트 | 실험 | 설정 목록 |
-|---|---|---|
-| `optimization_hyperparam/` | LR, weight decay, momentum을 한 번에 하나씩 변경 | 78개 고유 설정 |
-| `optimization_batchsize/` | batch size, epochs, LR을 함께 변경 | 30개 고유 설정 |
+| Task | Dataset | Model | 비교 방법 |
+|---|---|---|---|
+| Image classification | CIFAR-10 | WideResNet-16-8 | Schedule-Free SGD / SGD + Linear / SGD + Cosine |
+| Text translation | IWSLT14 De→En | Fairseq `lstm_wiseman_iwslt_de_en` | Schedule-Free Paper AdamW / AdamW + Linear / AdamW + Cosine |
 
-두 프로젝트 모두 CIFAR-10/WideResNet-16-8과 IWSLT14 De→En/Fairseq LSTM을 사용합니다. 이미지 분류에서는 SGD 계열, 번역에서는 AdamW 계열의 Schedule-Free, Linear, Cosine을 비교합니다. Seed는 42입니다. 상세 규칙은 각 프로젝트의 `experiment.yaml`과 README를 따릅니다.
+| 프로젝트 | 실험 | 기본 설정 수 |
+|---|---|---:|
+| [optimization_hyperparam](optimization_hyperparam/) | LR, weight decay, momentum을 한 번에 하나씩 변경 | 78 |
+| [optimization_batchsize](optimization_batchsize/) | Batch size, epochs, LR을 함께 변경 | 30 |
 
-이 저장소에는 soda 프로젝트의 소스 코드, 설정, 테스트, Slurm 스크립트, 정적 실행 조건 목록을 포함합니다. 데이터, 학습 결과, 체크포인트, 로그, 환경 검사 출력과 운영 이력은 포함하지 않습니다. `optimization_batchsize/provenance/source_baseline/`은 테스트에 사용하는 원래 기준 설정으로, 실행 결과가 아닙니다.
+공통 설정은 seed 42, FP32입니다. 각 프로젝트의 `experiment.yaml`에서 실행 설정을 변경합니다. 데이터, 학습 결과, checkpoint 및 로그는 포함하지 않습니다.
 
-## 환경과 사용
+## 기준 환경
 
-두 프로젝트의 Python package 이름이 `sfh`로 같으므로 해당 프로젝트 디렉터리로 이동하여 별도로 실행합니다. 서버 스크립트는 기존 soda 경로 `/workspace/eskim/optimization_hyperparam`, `/workspace/eskim/optimization_batchsize` 및 conda 환경 `sf_hparam_20261124`를 기준으로 작성되어 있습니다. 다른 경로에서 사용할 때는 `scripts/activate.sh`, Slurm 스크립트와 YAML의 경로를 먼저 맞춥니다.
+| 항목 | 사용한 환경 |
+|---|---|
+| OS | Linux |
+| GPU | NVIDIA GeForce RTX 3090, 24 GB |
+| Python | 3.10.16 |
+| PyTorch / torchvision / torchaudio | 2.5.1 / 0.20.1 / 2.5.1, CUDA 12.1 build |
+| Schedule-Free / Fairseq | 1.4.1 / 0.12.2 |
 
-Fairseq 전체 checkout은 포함하지 않습니다. 각 `sources.lock.json`에 지정된 commit `4a388e64cd646ed7d7ad8de8fae55df2b8eea91d`의 소스를 준비하고, batch-size 프로젝트에서는 `FAIRSEQ_ROOT`를 해당 checkout으로 지정합니다. 번역 추가 의존성은 `requirements-translation.lock`에 있습니다. WRN 구현과 해당 MIT license는 `vendor/`에 포함했습니다.
+라이브러리 목록은 [requirements.txt](requirements.txt)에 있습니다. 다른 NVIDIA GPU에서도 사용할 수 있으나, 조건별 메모리 사용량은 확인해야 합니다. 전처리에 Bash, Git, curl, Perl이 필요하고 Fairseq 설치에는 C/C++ 빌드 도구가 필요합니다.
 
-각 프로젝트에서 다음 명령으로 조건 목록을 생성·확인할 수 있습니다. soda의 Python 명령은 Slurm compute allocation 안에서 실행합니다.
+## 설치
+
+저장소를 내려받고 Python 3.10 환경을 활성화한 다음, 저장소 루트에서 실행합니다. Fairseq의 오래된 의존성과 빌드 호환성을 위해 아래 순서를 사용합니다.
 
 ```bash
-source scripts/activate.sh
-# optimization_hyperparam/
-python -m sfh.cli generate
-python -m sfh.cli check
-# optimization_batchsize/
-python -m sfh.cli manifest generate
-python -m sfh.cli manifest check
+python -m pip install pip==24.0 setuptools==75.8.0 wheel==0.45.1 Cython==0.29.37 numpy==1.26.4
+python -m pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu121
+python -m pip install --no-build-isolation -r requirements.txt
 ```
 
-Slurm 제출 전에 프로젝트에 `logs/`와 `provenance/` 디렉터리를 생성합니다. 서버 임시 파일과 도구별 cache는 프로젝트 아래에 두고 `/tmp`를 사용하지 않습니다. 실제 학습과 검증은 각 프로젝트 README의 명령으로 별도로 수행합니다.
+별도 Fairseq Git checkout은 필요하지 않습니다. 위 명령은 공식 Fairseq 0.12.2 배포본을 설치합니다. 이 배포본의 LSTM 소스가 코드의 소스 검사와 일치함을 확인했으며, 새 환경에서 전체 설치·학습을 다시 검증한 것은 아닙니다.
 
-## 출처
+## 실행
 
-- [The Road Less Scheduled, arXiv v4](https://arxiv.org/abs/2405.15682v4)
+두 프로젝트는 Python 모듈 이름이 `sfh`로 같으므로 실행할 프로젝트 폴더로 이동합니다. 직접 실행할 때는 활성화한 Python 환경에서 다음 환경 변수를 설정합니다.
+
+```bash
+export PYTHONHASHSEED=42
+export CUBLAS_WORKSPACE_CONFIG=:4096:8
+export OMP_NUM_THREADS=4
+export MKL_NUM_THREADS=4
+mkdir -p .agent_tmp
+export TMPDIR="$PWD/.agent_tmp"
+export TMP="$TMPDIR"
+export TEMP="$TMPDIR"
+```
+
+이후 [hyperparameter 실행 방법](optimization_hyperparam/README.md) 또는 [batch-size 실행 방법](optimization_batchsize/README.md)을 따릅니다. Slurm 서버에서는 Python 설치·전처리·학습·분석을 compute allocation 안에서 실행합니다. 제공된 `scripts/activate.sh`와 `slurm/*.sbatch`는 원래 서버용 예시이므로, 사용하려면 환경 경로·작업 디렉터리·partition·자원을 자신의 서버에 맞춥니다.
+
+## 참고
+
+- [The Road Less Scheduled](https://arxiv.org/abs/2405.15682v4)
 - [공식 Schedule-Free 구현](https://github.com/facebookresearch/schedule_free)
-- [Fairseq](https://github.com/facebookresearch/fairseq)
+- [Fairseq 0.12.2](https://github.com/facebookresearch/fairseq/tree/v0.12.2)
 
-원 논문 기준값과 추가 설계의 구분은 각 `paper_reference.yaml`에 기록했습니다.
+논문 기준값과 추가 설계의 출처는 각 `paper_reference.yaml`에 있습니다. FP32, CIFAR validation holdout 등을 추가한 실험이며, 원 논문의 완전한 재현을 목표로 하지는 않습니다. WRN 구현과 MIT 라이선스는 각 `vendor/`에 포함되어 있습니다.
