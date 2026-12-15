@@ -2,14 +2,14 @@
 
 Numerical reproduction of the project. The code compares Schedule-Free, Linear, and Cosine on CIFAR-10/WRN-16-8 and IWSLT14 De→En/LSTM.
 
-- **Q1: Hyperparameter robustness** (presentation pages 1–14): learning-rate sensitivity, momentum β₁ sensitivity, and batch-size scaling.
-- **Q2: Weight-perturbation robustness** (presentation pages 15–20): performance drop under random weight noise on training and test data, measured on the trained Q1 learning-rate sweep. See [Run Q2](#run-q2).
+- **Q1: Hyperparameter robustness**: learning-rate sensitivity, momentum β₁ sensitivity, and batch-size scaling.
+- **Q2: Weight-perturbation robustness**: performance drop under random weight noise on training and test data, measured on the trained Q1 learning-rate sweep. See [Run Q2](#run-q2).
 
 | Directory | Settings |
 |---|---|
 | [batch_size/](batch_size/README.md) | Q1: 30 batch-size configurations |
 | [learning_rate_beta_1/](learning_rate_beta_1/README.md) | Q1: 30 LR and 30 β₁ configurations sharing six references: 54 unique configurations |
-| `parameter_perturbation/` | Q2: weight noise on the 30 LR configurations (no new training) |
+| [parameter_perturbation/](parameter_perturbation/) | Q2: weight noise on the 30 LR configurations (no new training) |
 
 The complete Q1 selection contains **84 unique configurations**. Report official test accuracy and error (%) for CIFAR-10, official test token NLL (nats/token) for IWSLT14, and relative Hessian trace for both workloads. CIFAR test error is `100 − accuracy`.
 
@@ -91,18 +91,18 @@ Then, from the top-level folder:
 
 ```bash
 bash parameter_perturbation/run.sh
-.venv/bin/python parameter_perturbation/collect_q2.py
+.venv/bin/python collect_q2.py
 ```
 
 `run.sh` measures every LR-sweep run whose training status is `completed`, one after another on one GPU, and lists the skipped runs. Use `--run-id ID` for a single run and `--dry-run` to print the commands. Each run takes about 5–12 minutes on an RTX 4090. Results go to `outputs/q2/RUN_ID/` (`x_` or `last_` + `trainnoise.json` / `noise_test.json`); existing result files are skipped, so delete them to measure again. Override paths with `PYTHON`, `RUNS_ROOT` (default `learning_rate_beta_1/experiments/runs/production`), `DATA_ROOT` (default `learning_rate_beta_1/experiments/data`), and `OUT` (default `outputs/q2`). Measuring requires the complete run folders (`final.pt`, `final_eval.pt`, `status.json`, `resolved_config.json`) and the prepared data.
 
-`collect_q2.py` (standard library only) writes `outputs/q2_results.csv` and `outputs/q2_results.json`. The CSV has one row per run, dataset (`train` / `test`), and σ with the mean and standard deviation of the damage over the noise draws; runs whose training did not complete are kept with their status. The JSON also contains the numbers shown in the presentation:
+`collect_q2.py` (standard library only) writes `outputs/q2_results.csv` and `outputs/q2_results.json`. The CSV has one row per run, dataset (`train` / `test`), and σ with the mean and standard deviation of the damage over the noise draws; runs whose training did not complete are kept with their status. The JSON also contains these summary numbers:
 
-| Presentation | Field in `q2_results.json` |
+| Result | Field in `q2_results.json` |
 |---|---|
-| Flatness on train data, robustness on test data (best-LR models) | `best_lr`: highest validation accuracy / lowest validation NLL per method |
-| Flat on train ⇒ robust on test | `spearman_train_vs_test`: Spearman ρ between train and test damage at σ = 0.4 over all runs |
-| Schedule-Free or learning rate? | `iwslt_test_damage_vs_lr`: IWSLT14 test damage at σ = 0.4 for every learning rate |
+| Best learning rate of each method (its train and test damage curves are in the rows) | `best_lr`: highest validation accuracy / lowest validation NLL per method |
+| Rank correlation between train damage (flatness) and test damage (robustness) | `spearman_train_vs_test`: Spearman ρ at σ = 0.4 over all runs |
+| IWSLT14 test damage across learning rates | `iwslt_test_damage_vs_lr`: test damage at σ = 0.4 for every learning rate |
 
 The collector exits with a nonzero code if a completed run has missing or invalid results.
 

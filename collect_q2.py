@@ -3,7 +3,7 @@
 
 Reads the per-run outputs of parameter_perturbation/run.sh and writes
   outputs/q2_results.csv   one row per (run, data split, sigma): mean / std damage over noise draws
-  outputs/q2_results.json  the same rows plus the summary numbers used in the presentation:
+  outputs/q2_results.json  the same rows plus summary numbers:
                            - best-LR model of each method (highest validation accuracy / lowest validation NLL)
                            - Spearman rank correlation of train vs test damage at sigma = 0.4 (all runs)
                            - IWSLT14 test damage at sigma = 0.4 for every learning rate
@@ -12,7 +12,7 @@ Damage: CIFAR-10 accuracy drop in %p (clean - perturbed); IWSLT14 token NLL incr
 Every LR-scope configuration of the manifest is kept; runs whose training did not complete are recorded
 with their status. Missing or invalid outputs of completed runs give a nonzero exit code.
 
-Usage:  python parameter_perturbation/collect_q2.py [--results DIR] [--runs-root DIR] [--out DIR]
+Usage:  python collect_q2.py [--results DIR] [--runs-root DIR] [--out DIR]
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ NOISE_SEEDS = 20
 SUMMARY_SIGMA = 0.4
 FILES = {"train": "{kind}_trainnoise.json", "test": "{kind}_noise_test.json"}
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT / "learning_rate_beta_1/experiments"
 
 
@@ -94,7 +94,7 @@ def spearman(a, b):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--results", default=str(ROOT / "outputs/q2"), help="output directory of run.sh")
+    ap.add_argument("--results", default=str(ROOT / "outputs/q2"), help="output directory of parameter_perturbation/run.sh")
     ap.add_argument("--runs-root", default=str(PROJECT / "runs/production"), help="Q1 LR training runs")
     ap.add_argument("--out", default=str(ROOT / "outputs"))
     args = ap.parse_args()
@@ -139,7 +139,7 @@ def main():
         w.writeheader()
         w.writerows(table)
 
-    # Summary numbers shown in the presentation.
+    # Summary numbers.
     valid = [r for r in runs if r["curves"]]
     best = {}
     for r in valid:
