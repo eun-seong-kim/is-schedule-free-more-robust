@@ -1,64 +1,77 @@
-# The Road Less Scheduled experiments
+# Q1: Hyperparameter robustness
 
-Schedule-Free와 Linear/Cosine learning-rate schedule을 비교하는 실험 코드입니다. 같은 baseline으로 새 실험을 시작할 수 있도록 모델, 설정, 설치 및 실행 방법을 제공합니다.
+Numerical reproduction of **Q1 in presentation pages 1–14**: learning-rate sensitivity, momentum β₁ sensitivity, and batch-size scaling. The code compares Schedule-Free, Linear, and Cosine on CIFAR-10/WRN-16-8 and IWSLT14 De→En/LSTM.
 
-| Task | Dataset | Model | 비교 방법 |
-|---|---|---|---|
-| Image classification | CIFAR-10 | WideResNet-16-8 | Schedule-Free SGD / SGD + Linear / SGD + Cosine |
-| Text translation | IWSLT14 De→En | Fairseq `lstm_wiseman_iwslt_de_en` | Schedule-Free Paper AdamW / AdamW + Linear / AdamW + Cosine |
-
-| 프로젝트 | 실험 | 기본 설정 수 |
-|---|---|---:|
-| [optimization_hyperparam](optimization_hyperparam/) | LR, weight decay, momentum을 한 번에 하나씩 변경 | 78 |
-| [optimization_batchsize](optimization_batchsize/) | Batch size, epochs, LR을 함께 변경 | 30 |
-
-공통 설정은 seed 42, FP32입니다. 각 프로젝트의 `experiment.yaml`에서 실행 설정을 변경합니다. 데이터, 학습 결과, checkpoint 및 로그는 포함하지 않습니다.
-
-## 기준 환경
-
-| 항목 | 사용한 환경 |
+| Directory | Settings |
 |---|---|
-| OS | Linux |
-| GPU | NVIDIA GeForce RTX 3090, 24 GB |
-| Python | 3.10.16 |
-| PyTorch / torchvision / torchaudio | 2.5.1 / 0.20.1 / 2.5.1, CUDA 12.1 build |
-| Schedule-Free / Fairseq | 1.4.1 / 0.12.2 |
+| [batch_size/](batch_size/README.md) | 30 batch-size configurations |
+| [learning_rate_beta_1/](learning_rate_beta_1/README.md) | 30 LR and 30 β₁ configurations sharing six references: 54 unique configurations |
 
-라이브러리 목록은 [requirements.txt](requirements.txt)에 있습니다. 다른 NVIDIA GPU에서도 사용할 수 있으나, 조건별 메모리 사용량은 확인해야 합니다. 전처리에 Bash, Git, curl, Perl이 필요하고 Fairseq 설치에는 C/C++ 빌드 도구가 필요합니다.
+The complete Q1 selection contains **84 unique configurations**. Report official test accuracy and error (%) for CIFAR-10, official test token NLL (nats/token) for IWSLT14, and relative Hessian trace for both workloads. CIFAR test error is `100 − accuracy`.
 
-## 설치
+## Installation
 
-저장소를 내려받고 Python 3.10 환경을 활성화한 다음, 저장소 루트에서 실행합니다. Fairseq의 오래된 의존성과 빌드 호환성을 위해 아래 순서를 사용합니다.
+Use **Linux, Python 3.10.16, and an NVIDIA GPU**. Fairseq compilation and dataset preparation also require a C/C++ compiler, `make`, Git, `curl`, Perl, and `tar`. Package installation and dataset downloads require internet access.
 
-```bash
-python -m pip install pip==24.0 setuptools==75.8.0 wheel==0.45.1 Cython==0.29.37 numpy==1.26.4
-python -m pip install torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cu121
-python -m pip install --no-build-isolation -r requirements.txt
-```
-
-별도 Fairseq Git checkout은 필요하지 않습니다. 위 명령은 공식 Fairseq 0.12.2 배포본을 설치합니다. 이 배포본의 LSTM 소스가 코드의 소스 검사와 일치함을 확인했으며, 새 환경에서 전체 설치·학습을 다시 검증한 것은 아닙니다.
-
-## 실행
-
-두 프로젝트는 Python 모듈 이름이 `sfh`로 같으므로 실행할 프로젝트 폴더로 이동합니다. 직접 실행할 때는 활성화한 Python 환경에서 다음 환경 변수를 설정합니다.
+Keep the parent folder and both experiment folders together. The shared Fairseq installation uses `batch_size/third_party/fairseq/`. From the top-level folder:
 
 ```bash
-export PYTHONHASHSEED=42
-export CUBLAS_WORKSPACE_CONFIG=:4096:8
-export OMP_NUM_THREADS=4
-export MKL_NUM_THREADS=4
-mkdir -p .agent_tmp
-export TMPDIR="$PWD/.agent_tmp"
-export TMP="$TMPDIR"
-export TEMP="$TMPDIR"
+bash install.sh
 ```
 
-이후 [hyperparameter 실행 방법](optimization_hyperparam/README.md) 또는 [batch-size 실행 방법](optimization_batchsize/README.md)을 따릅니다. Slurm 서버에서는 Python 설치·전처리·학습·분석을 compute allocation 안에서 실행합니다. 제공된 `scripts/activate.sh`와 `slurm/*.sbatch`는 원래 서버용 예시이므로, 사용하려면 환경 경로·작업 디렉터리·partition·자원을 자신의 서버에 맞춥니다.
+The installer expects `python3.10` to be Python 3.10.16. If needed, use `PYTHON_BOOTSTRAP=/path/to/python3.10 bash install.sh`. It creates a shared `.venv`, installs pinned build tools, PyTorch 2.5.1 CUDA 12.1 wheels, and `requirements.txt`, then builds the bundled Fairseq source. Temporary files and caches remain under `.work/`.
 
-## 참고
+Launchers use the shared `.venv` by default. Override it with `PYTHON=/path/to/python bash batch_size/run.sh list` when using a compatible environment. Fairseq is installed in editable mode: reinstall after moving the repository. Place the repository at its final location before preparing data or starting training, because provenance and corpus metadata include resolved paths.
 
-- [The Road Less Scheduled](https://arxiv.org/abs/2405.15682v4)
-- [공식 Schedule-Free 구현](https://github.com/facebookresearch/schedule_free)
-- [Fairseq 0.12.2](https://github.com/facebookresearch/fairseq/tree/v0.12.2)
+## Run Q1
 
-논문 기준값과 추가 설계의 출처는 각 `paper_reference.yaml`에 있습니다. FP32, CIFAR validation holdout 등을 추가한 실험이며, 원 논문의 완전한 재현을 목표로 하지는 않습니다. WRN 구현과 MIT 라이선스는 각 `vendor/`에 포함되어 있습니다.
+Datasets, checkpoints, and an installed environment are external to this repository. The preparation commands download and process the datasets according to the supplied protocol.
+
+```bash
+bash batch_size/run.sh check
+bash batch_size/run.sh prepare --allow-download
+bash batch_size/run.sh train --index 0 --smoke-updates 3
+
+bash learning_rate_beta_1/run.sh check
+bash learning_rate_beta_1/run.sh prepare
+bash learning_rate_beta_1/run.sh train --index 0 --smoke-updates 3
+```
+
+Smoke runs are stored separately from production. Run all production settings sequentially within each experiment:
+
+```bash
+bash batch_size/run.sh train --all --keep-going
+bash learning_rate_beta_1/run.sh train --all --keep-going
+```
+
+`--keep-going` continues after a failure and retains a nonzero final exit code if any setting fails. Review the failure summary before proceeding. The reference LR experiments include two numerical failures: IWSLT14 Linear and Cosine at LR 0.04. Keep those configurations in the results. Finishing the command does not establish that 82 or 84 training runs completed; the new run's recorded statuses determine completion.
+
+Freeze the test protocol, then evaluate and measure sharpness for completed training runs:
+
+```bash
+bash batch_size/run.sh freeze-test
+bash batch_size/run.sh test --all --completed-only
+bash batch_size/run.sh sharpness --all --completed-only
+
+bash learning_rate_beta_1/run.sh freeze-test
+bash learning_rate_beta_1/run.sh test --all --completed-only
+bash learning_rate_beta_1/run.sh sharpness --all --completed-only
+```
+
+`--completed-only` reports each skipped run ID and status. Completed artifacts are validated again by the actual evaluation/measurement step. Training artifacts are stored under each branch's `experiments/runs/production/`; sharpness outputs default to that branch's `outputs/sharpness/`.
+
+Collect both branches from the top-level folder:
+
+```bash
+.venv/bin/python collect_q1.py
+```
+
+The standard-library-only collector writes `outputs/q1_results.csv` and `outputs/q1_results.json` by default. They retain all **84 planned configurations**, including failures and settings without valid completed measurements. A row in the report does not imply a completed run; use its recorded status and available validated metrics.
+
+The collector returns zero only when every setting has valid test/trace results or an explicit terminal numerical-failure record. Missing, incomplete, or invalid results produce a nonzero exit code. It checks the numerical records and their identities; it does not rehash all checkpoint tensors. Full native training/test verification remains part of the execution steps above.
+
+## Measurement protocol
+
+Sharpness is the trace of the relative Hessian **D H D**, where D uses each weight tensor's RMS scale. SF is evaluated at its averaged point x; baselines use their last weights. Defaults are 5,000 CIFAR training images with batch size 200, 40 IWSLT training batches, 100 Hutchinson probes, at most 100 power iterations with tolerance 0.001, and seed 0. Trace standard errors describe Monte Carlo probe uncertainty, not variation across training seeds. IWSLT's first 40 batches can contain different samples at different batch budgets.
+
+The repository supplies code and data-download protocols for rerunning these experiments. It does not guarantee bit-identical numerical results. Reusing old checkpoints for resume or official test evaluation requires matching configuration, source, runtime, and data provenance. A fresh Linux GPU end-to-end run has not been performed for this distribution.

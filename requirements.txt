@@ -1,23 +1,32 @@
-# Shared runtime dependencies for both projects; Python 3.10.
-# Follow the README bootstrap and CUDA-wheel installation steps first.
-# Fairseq requires --no-build-isolation with the pinned build tools preinstalled.
-torch==2.5.1
-torchvision==0.20.1
-torchaudio==2.5.1
+# Python 3.10.16; Linux / NVIDIA CUDA 12.1.
+# Run the build-tool and Torch bootstrap commands in README.md first.
+# Install from the parent bundle folder with --no-build-isolation.
+--extra-index-url https://download.pytorch.org/whl/cu121
+
+pip==24.0
+setuptools==75.8.0
+wheel==0.45.1
+Cython==0.29.37
 numpy==1.26.4
+torch==2.5.1+cu121
+torchvision==0.20.1+cu121
+torchaudio==2.5.1+cu121
 PyYAML==6.0.2
 schedulefree==1.4.1
-fairseq==0.12.2
 sacrebleu==2.4.3
 sacremoses==0.1.1
 subword-nmt==0.3.8
 matplotlib==3.9.4
-
-# Compatibility dependencies for Fairseq 0.12.2.
-Cython==0.29.37
 cffi==1.17.1
 pycparser==2.22
 bitarray==2.9.3
 antlr4-python3-runtime==4.8
 omegaconf==2.0.6
 hydra-core==1.0.7
+pytest==8.3.5
+scikit-learn==1.5.2
+scipy==1.14.1
+threadpoolctl==3.5.0
+
+# Fairseq 0.12.2: build the bundled pinned source and its native extensions.
+-e ./batch_size/third_party/fairseq
