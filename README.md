@@ -1,11 +1,15 @@
-# Q1: Hyperparameter robustness
+# Is Schedule-Free More Robust?
 
-Numerical reproduction of **Q1 in presentation pages 1–14**: learning-rate sensitivity, momentum β₁ sensitivity, and batch-size scaling. The code compares Schedule-Free, Linear, and Cosine on CIFAR-10/WRN-16-8 and IWSLT14 De→En/LSTM.
+Numerical reproduction of the project. The code compares Schedule-Free, Linear, and Cosine on CIFAR-10/WRN-16-8 and IWSLT14 De→En/LSTM.
+
+- **Q1: Hyperparameter robustness** (presentation pages 1–14): learning-rate sensitivity, momentum β₁ sensitivity, and batch-size scaling.
+- **Q2: Weight-perturbation robustness** (presentation pages 15–20): performance drop under random weight noise on training and test data, measured on the trained Q1 learning-rate sweep. See [Run Q2](#run-q2).
 
 | Directory | Settings |
 |---|---|
-| [batch_size/](batch_size/README.md) | 30 batch-size configurations |
-| [learning_rate_beta_1/](learning_rate_beta_1/README.md) | 30 LR and 30 β₁ configurations sharing six references: 54 unique configurations |
+| [batch_size/](batch_size/README.md) | Q1: 30 batch-size configurations |
+| [learning_rate_beta_1/](learning_rate_beta_1/README.md) | Q1: 30 LR and 30 β₁ configurations sharing six references: 54 unique configurations |
+| `parameter_perturbation/` | Q2: weight noise on the 30 LR configurations (no new training) |
 
 The complete Q1 selection contains **84 unique configurations**. Report official test accuracy and error (%) for CIFAR-10, official test token NLL (nats/token) for IWSLT14, and relative Hessian trace for both workloads. CIFAR test error is `100 − accuracy`.
 
@@ -73,5 +77,47 @@ The collector returns zero only when every setting has valid test/trace results 
 ## Measurement protocol
 
 Sharpness is the trace of the relative Hessian **D H D**, where D uses each weight tensor's RMS scale. SF is evaluated at its averaged point x; baselines use their last weights. Defaults are 5,000 CIFAR training images with batch size 200, 40 IWSLT training batches, 100 Hutchinson probes, at most 100 power iterations with tolerance 0.001, and seed 0. Trace standard errors describe Monte Carlo probe uncertainty, not variation across training seeds. IWSLT's first 40 batches can contain different samples at different batch budgets.
+
+## Run Q2
+
+Q2 does not train new models. It uses the trained checkpoints of the Q1 learning-rate sweep in `learning_rate_beta_1/` (30 configurations; in the reference runs IWSLT14 Linear and Cosine diverged at LR 0.04, so 28 models are measured). After installing the environment, prepare the data and train the LR sweep:
+
+```bash
+bash learning_rate_beta_1/run.sh prepare
+bash learning_rate_beta_1/run.sh train --scope lr --all --keep-going
+```
+
+Then, from the top-level folder:
+
+```bash
+bash parameter_perturbation/run.sh
+.venv/bin/python parameter_perturbation/collect_q2.py
+```
+
+`run.sh` measures every LR-sweep run whose training status is `completed`, one after another on one GPU, and lists the skipped runs. Use `--run-id ID` for a single run and `--dry-run` to print the commands. Each run takes about 5–12 minutes on an RTX 4090. Results go to `outputs/q2/RUN_ID/` (`x_` or `last_` + `trainnoise.json` / `noise_test.json`); existing result files are skipped, so delete them to measure again. Override paths with `PYTHON`, `RUNS_ROOT` (default `learning_rate_beta_1/experiments/runs/production`), `DATA_ROOT` (default `learning_rate_beta_1/experiments/data`), and `OUT` (default `outputs/q2`). Measuring requires the complete run folders (`final.pt`, `final_eval.pt`, `status.json`, `resolved_config.json`) and the prepared data.
+
+`collect_q2.py` (standard library only) writes `outputs/q2_results.csv` and `outputs/q2_results.json`. The CSV has one row per run, dataset (`train` / `test`), and σ with the mean and standard deviation of the damage over the noise draws; runs whose training did not complete are kept with their status. The JSON also contains the numbers shown in the presentation:
+
+| Presentation | Field in `q2_results.json` |
+|---|---|
+| Flatness on train data, robustness on test data (best-LR models) | `best_lr`: highest validation accuracy / lowest validation NLL per method |
+| Flat on train ⇒ robust on test | `spearman_train_vs_test`: Spearman ρ between train and test damage at σ = 0.4 over all runs |
+| Schedule-Free or learning rate? | `iwslt_test_damage_vs_lr`: IWSLT14 test damage at σ = 0.4 for every learning rate |
+
+The collector exits with a nonzero code if a completed run has missing or invalid results.
+
+## Q2 measurement protocol
+
+Every weight tensor W with more than one dimension (convolution, linear, LSTM, and embedding weights; no biases or BatchNorm parameters) is perturbed as W ← W + σ · RMS(W) · ε with ε ~ N(0, I). The measurement code is `learning_rate_beta_1/sharpness/run.py` (tasks `trainnoise` and `noise`); the settings are fixed in `parameter_perturbation/run.sh` and checked by `collect_q2.py`.
+
+| Setting | Value |
+|---|---|
+| Noise level σ | 0, 0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5 |
+| Noise draws | 20 per σ; the same draws for every model and both datasets |
+| Evaluated weights | Schedule-Free: averaged point x; Linear/Cosine: last weights |
+| Model state | Evaluation mode; BatchNorm statistics kept fixed |
+| Train data (flatness) | CIFAR-10: fixed subset of 5,000 training images (no augmentation). IWSLT14: first 40 training batches |
+| Test data (robustness) | Official test split |
+| Damage | CIFAR-10: accuracy drop (%p). IWSLT14: token NLL increase (nats/token) |
 
 The repository supplies code and data-download protocols for rerunning these experiments. It does not guarantee bit-identical numerical results. Reusing old checkpoints for resume or official test evaluation requires matching configuration, source, runtime, and data provenance. A fresh Linux GPU end-to-end run has not been performed for this distribution.
